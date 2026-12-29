@@ -192,6 +192,8 @@ td.num.dim{color:var(--dim);}
 td.delta.pos{color:var(--green);}
 td.delta.neg{color:var(--pink);}
 td.delta.zero{color:var(--dim);}
+.board-sort{font-size:1.0625rem;color:var(--dim);line-height:1.4;padding:4px 4px 10px;}
+.board-sort b{color:var(--accent);font-weight:600;}
 .table-footnote{font-size:1.0625rem;color:var(--dim);line-height:1.4;}
 .board-frame{border:8px solid #4a3524;border-radius:8px;padding:12px 8px;background:rgba(0,0,0,0.18);box-shadow:inset 0 0 0 2px rgba(239,230,214,0.15);}
 
@@ -689,6 +691,7 @@ html.standalone body{padding-top:calc(env(safe-area-inset-top) + 54px);}
     </div>
     <div class="bar-rail"></div>
     <div class="board-frame">
+    <div class="board-sort" id="board-sort" aria-live="polite"></div>
     <div class="table-wrap">
       <table class="standings">
         <thead><tr id="thead-row"></tr></thead>
@@ -2176,8 +2179,23 @@ const ROSTER_ROASTS = {
   // A missing value sorts to the bottom rather than reading as a zero.
   function nn(v){ return v === null ? -1e9 : v; }
 
+  // On a phone the sorted column is usually off the right edge, so the board
+  // says in words what it is ranked by.
+  function sortLabel(){
+    var week = document.getElementById('standings-section').getAttribute('data-week');
+    var names = {
+      pts: 'week ' + week + ' points', rec: 'record', pf: 'total points this season',
+      now: 'projected points', draft: 'projection after the draft', slot: 'draft slot'
+    };
+    var by = names[state.metric];
+    if (state.sort === 'delta') return 'change since last week in ' + by;
+    if (state.sort === 'move') return 'spots moved since last week, by ' + by;
+    return names[state.sort];
+  }
+
   function renderTable(){
     renderHeaders();
+    document.getElementById('board-sort').innerHTML = 'Sorted by <b>' + sortLabel() + '</b>';
     var sort = state.sort, m = met();
     var sorted = teams.slice().sort(function(a,b){
       if (sort === 'slot') return a.slot - b.slot;
